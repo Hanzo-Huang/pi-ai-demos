@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#08110f" />
+    <link rel="icon" href="data:," />
+    <title>Traffic Vision · Hailo</title>
+    <link rel="stylesheet" href="/static/styles.css?v=6" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 17.5 9.5 12 13 15.5 20 8.5M15 8.5h5v5" /></svg>
+          </div>
+          <div>
+            <div class="brand-row"><h1>Traffic Vision</h1><span class="hardware-badge">Hailo-8</span></div>
+            <p>Real-time vehicle analytics for reComputer R20</p>
+          </div>
+        </div>
+        <div class="system-status" id="systemStatus">
+          <span class="status-dot"></span>
+          <span id="systemStatusText">Checking device…</span>
+        </div>
+      </header>
+
+      <section class="source-panel" aria-labelledby="sourceTitle">
+        <div class="section-title">
+          <span class="step">1</span>
+          <div><h2 id="sourceTitle">Choose a video source</h2><p>Upload media, use a connected USB camera, or connect an IP camera.</p></div>
+        </div>
+        <div class="source-controls">
+          <label class="source-action source-action-primary">
+            <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm" />
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" /></svg>
+            <span><strong id="fileLabel">Upload image or video</strong><small>JPG, PNG, MP4, MOV, AVI, MKV, WebM</small></span>
+          </label>
+          <button id="connectCamera" class="source-action" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h11a2 2 0 0 1 2 2v7H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2Zm13 3 5-3v9l-5-3" /></svg>
+            <span><strong>USB camera</strong><small>Use the configured camera</small></span>
+          </button>
+          <div class="rtsp-action">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5a10 10 0 0 1 14 0M8 12a6 6 0 0 1 8 0m-5 3.5a2 2 0 0 1 2 0M12 19h.01" /></svg>
+            <label><span>RTSP camera</span><input id="rtspInput" type="url" autocomplete="url" spellcheck="false" placeholder="rtsp://camera/stream" /></label>
+            <button id="connectRtsp" type="button">Connect</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <aside class="control-panel">
+          <section class="control-section" aria-labelledby="featuresTitle">
+            <div class="section-title compact">
+              <span class="step">2</span>
+              <div><h2 id="featuresTitle">Select analytics</h2><p>Run any combination. One must stay enabled.</p></div>
+            </div>
+            <div class="feature-list">
+              <label class="feature-card area-feature">
+                <input id="featureArea" type="checkbox" checked />
+                <span class="feature-icon"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM8 15l3-4 3 2 2-3" /></svg></span>
+                <span class="feature-copy"><strong>Area occupancy</strong><small>Vehicles currently inside the zone</small></span>
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+              <label class="feature-card track-feature">
+                <input id="featureTrack" type="checkbox" checked />
+                <span class="feature-icon"><svg viewBox="0 0 24 24"><path d="M4 17c3-8 6 1 9-6s5-2 7-6M4 17h.01M20 5h.01" /></svg></span>
+                <span class="feature-copy"><strong>Vehicle tracking</strong><small>IDs, labels, and motion trails</small></span>
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+              <label class="feature-card line-feature">
+                <input id="featureLine" type="checkbox" checked />
+                <span class="feature-icon"><svg viewBox="0 0 24 24"><path d="M4 17 20 7M8 7l-3 3 3 3m8-2 3 3-3 3" /></svg></span>
+                <span class="feature-copy"><strong>Line crossing</strong><small>Unique vehicles passing the line</small></span>
+                <span class="switch" aria-hidden="true"></span>
+              </label>
+            </div>
+          </section>
+
+          <section class="control-section guide-section" aria-labelledby="guideTitle">
+            <div class="section-title compact">
+              <span class="step">3</span>
+              <div><h2 id="guideTitle">Set counting guides</h2><p>Add an area, place or drag its corners, then save it.</p></div>
+            </div>
+            <div class="guide-cards">
+              <article id="areaGuideCard" class="guide-card area-guide-card">
+                <div><span class="guide-swatch area-swatch"></span><strong>Traffic areas</strong><small id="areaGuideState">Choose a source to add an area</small></div>
+                <button id="addArea" type="button">Add area</button>
+              </article>
+              <div id="areaEditorActions" class="guide-actions area-editor-actions">
+                <button id="undoPoint" type="button">Undo point</button>
+                <button id="clearArea" type="button">Clear area</button>
+                <button id="fullFrameArea" type="button">Full frame</button>
+              </div>
+              <div id="areaList" class="area-list"><p>No areas yet.</p></div>
+              <article id="lineGuideCard" class="guide-card">
+                <div><span class="guide-swatch line-swatch"></span><strong>Crossing line</strong><small id="lineGuideState">Center line · 2 points</small></div>
+                <div class="guide-actions"><button id="drawLine" type="button">Draw</button><button id="clearLine" type="button">Clear</button></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="advanced-section">
+            <button id="advancedToggle" class="advanced-toggle" type="button" aria-expanded="false">
+              <span>Detection settings</span><svg viewBox="0 0 24 24"><path d="m8 10 4 4 4-4" /></svg>
+            </button>
+            <div id="advancedContent" class="advanced-content" hidden>
+              <label for="confidenceInput"><span>Confidence threshold</span><output id="confidenceValue">{{ conf }}</output></label>
+              <input id="confidenceInput" type="range" min="0.05" max="0.95" step="0.05" value="{{ conf }}" />
+              <p>Increase to hide uncertain detections. Lower it if vehicles are missed.</p>
+            </div>
+          </section>
+
+          <div id="status" class="notice" role="status" aria-live="polite">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4m0 4h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+            <span>Choose a source to begin.</span>
+          </div>
+        </aside>
+
+        <section class="viewer-panel" aria-labelledby="viewerTitle">
+          <div class="viewer-header">
+            <div><h2 id="viewerTitle">Live analysis</h2><p id="sourceName">No source selected</p></div>
+            <div class="viewer-actions">
+              <span id="sourceState" class="source-badge idle"><i></i>No source</span>
+              <button id="resetCounts" class="icon-button" type="button" title="Reset tracking and line counts" disabled>
+                <svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 5.3M4 11V5m0 6h6" /></svg><span>Reset counts</span>
+              </button>
+              <button id="runButton" class="run-button" type="button" disabled>
+                <svg class="play-icon" viewBox="0 0 24 24"><path d="m9 6 9 6-9 6Z" /></svg>
+                <svg class="stop-icon" viewBox="0 0 24 24"><path d="M7 7h10v10H7z" /></svg>
+                <span>Start analysis</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="stage" class="stage">
+            <div class="empty-state">
+              <div class="empty-visual"><svg viewBox="0 0 64 64"><path d="M9 20h35a6 6 0 0 1 6 6v22H15a6 6 0 0 1-6-6V20Zm41 10 10-6v20l-10-6M20 29h18M20 37h12" /></svg></div>
+              <strong>Your traffic feed will appear here</strong>
+              <span>Choose an image, video, USB camera, or RTSP stream above.</span>
+            </div>
+          </div>
+
+          <div class="metric-grid">
+            <article id="areaMetricCard" class="metric-card area-metric">
+              <div class="metric-top"><span>Area occupancy</span><span class="metric-live">Live</span></div>
+              <div id="areaResultList" class="area-result-list" aria-label="Results for each saved counting area"></div>
+            </article>
+            <article id="trackMetricCard" class="metric-card track-metric">
+              <div class="metric-top"><span>Tracked now</span><span class="metric-live">Live</span></div>
+              <strong id="trackMetric">—</strong><small id="trackBreakdown">Vehicle tracking enabled</small>
+            </article>
+            <article id="lineMetricCard" class="metric-card line-metric">
+              <div class="metric-top"><span>Passed the line</span><span class="metric-live cumulative">Total</span></div>
+              <strong id="lineMetric">—</strong><small id="lineBreakdown">Forward 0 · Reverse 0</small>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>window.TRAFFIC_CONFIG = { targetFps: {{ target_fps }} };</script>
+    <script type="module" src="/static/app.js?v=8"></script>
+  </body>
+</html>
