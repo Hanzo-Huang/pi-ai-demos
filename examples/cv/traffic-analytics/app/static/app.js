@@ -709,7 +709,7 @@ function renderAreaList() {
   renderAreaResults();
 }
 
-// Match the RK3576 traffic-combination result logic: keep one visible result
+// Match the RK3576 traffic analytics result logic: keep one visible result
 // for every saved area and join incoming counts by the area's stable ID.
 function renderAreaResults() {
   ui.areaResultList.replaceChildren();

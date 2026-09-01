@@ -6,10 +6,10 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from py_utils.coco_utils import COCOTestHelper
+from app.coco_utils import COCOTestHelper
 
 try:
-    from py_utils.hailo_executor import HailoInfer
+    from app.hailo_executor import HailoInfer
 except ImportError:  # The web UI can still start and report the missing Hailo wheel.
     HailoInfer = None
 
@@ -46,7 +46,7 @@ class DetectorError(RuntimeError):
 class HailoTrafficDetector:
     def __init__(self, model_path: Path, conf_threshold: float):
         if not model_path.exists():
-            raise DetectorError(f"Model file does not exist: {model_path}. Run ./scripts/download_model.sh")
+            raise DetectorError(f"Model file does not exist: {model_path}. See models/README.md.")
         if HailoInfer is None:
             raise DetectorError("hailo_platform is not installed. Install the HailoRT wheel matching the host driver.")
         try:

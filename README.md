@@ -1,16 +1,26 @@
-# Raspberry Pi 5 Hailo Traffic Demo
+# Raspberry Pi 5 Hailo AI Demos
 
-This demo combines three traffic features in one web application:
+A collection of independently runnable computer-vision demos for Raspberry Pi 5
+with Hailo-8 acceleration, organized like the RK3576 AI demos repository.
 
-- **Traffic count for areas**: counts vehicles whose center point is inside each saved, user-drawn polygon.
-- **Traffic track**: assigns stable IDs and draws recent motion trails.
-- **Traffic line count**: counts each tracked vehicle once when it crosses a user-drawn line, with direction totals.
+## Demos
 
-Each feature can be enabled or disabled independently. At least one feature must be enabled. The demo accepts uploaded images and videos, a USB camera, and RTSP/RTSPS sources.
+- [Traffic Analytics](examples/cv/traffic-analytics/README.md) — combine
+  vehicle area counts, tracks, and line-crossing totals.
 
-The Hailo integration follows Seeed's [reComputer-R20-CV YOLOv11 example](https://github.com/Seeed-Projects/reComputer-R20-CV/tree/main/src/rpi5_hailo8_yolov11): a YOLOv11 `.hef` with built-in NMS, a long-lived `HailoInfer` pipeline, and a 640×640 letterbox input.
+## Repository structure
 
-## Hardware and environment
+```text
+examples/cv/                 Independently runnable computer-vision demos
+models/                      Shared HEF models and model metadata
+runtime/wheels/              HailoRT Python wheel supplied with the repository
+requirements.txt             Shared Python dependencies
+```
+
+Every demo contains its own `app/`, `run.py`, `README.md`, and demo-level model
+notes. Model binaries are stored once in the repository-level `models/` folder.
+
+## Environment setup
 
 On Raspberry Pi OS Bookworm with the Hailo device installed:
 
@@ -22,79 +32,85 @@ hailortcli fw-control identify
 ls /dev/hailo0
 ```
 
-The Python `hailort` wheel must match the HailoRT driver major/minor version. Install it from the Hailo Developer Zone, for example:
+First confirm that the Pi is running a 64-bit ARM operating system:
 
 ```bash
-python3 -m venv .venv
+uname -m
+```
+
+The command must print `aarch64`. The bundled HailoRT wheel is for
+**CPython 3.12**, **64-bit Linux ARM**, and **HailoRT 4.23**.
+
+### Recommended: Python 3.12 with Miniforge
+
+[Miniforge](https://github.com/conda-forge/miniforge) provides a native Linux
+`aarch64` installer and lets the project use Python 3.12 without replacing
+Raspberry Pi OS's system Python. Download and run the official installer:
+
+```bash
+sudo apt install curl
+curl -L -O https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-aarch64.sh
+bash Miniforge3-Linux-aarch64.sh
+```
+
+Accept the default installation location and allow the installer to initialize
+the current shell. Then close and reopen the terminal. Create a dedicated
+environment from the repository root:
+
+```bash
+conda config --set auto_activate_base false
+conda create --name pi-hailo python=3.12 pip -y
+conda activate pi-hailo
+python --version
+python -m pip install -r requirements.txt
+python -m pip install runtime/wheels/hailort-4.23.0-cp312-cp312-linux_aarch64.whl
+```
+
+`python --version` must report Python 3.12.x. Activate this environment with
+`conda activate pi-hailo` whenever opening a new terminal for the demos.
+
+### Alternative: Python 3.12 already installed
+
+If `python3.12` is already available and the installed driver is HailoRT 4.23,
+use a standard virtual environment instead:
+
+```bash
+python3.12 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-pip install /path/to/hailort-<matching-version>-cp311-cp311-linux_aarch64.whl
+python -m pip install -r requirements.txt
+python -m pip install runtime/wheels/hailort-4.23.0-cp312-cp312-linux_aarch64.whl
 ```
 
-## Model
+If the installed driver is not HailoRT 4.23, install a Python wheel with the
+same HailoRT version instead of the included wheel. Likewise, a different
+Python version requires the matching `cpXXX` wheel tag. Matching wheels are
+available from the Hailo Developer Zone.
 
-The repository includes `model/yolov11n.hef`, the reference model used by the
-demo. Other model artifacts are ignored so they are not committed accidentally.
-The demo intentionally uses the nano model for the best real-time performance.
-
-## Project structure
-
-```text
-app/                 FastAPI application, traffic logic, and web assets
-model/               Tracked runtime model and model notes
-py_utils/            Hailo inference and COCO preprocessing helpers
-requirements.txt     Python dependencies
-run.py               Command-line application entry point
-```
-
-The included HailoRT wheel targets CPython 3.12 on 64-bit Linux. It must match
-the HailoRT driver installed on the target device.
-
-## Run
-
-Start in web-only mode so the browser can select a file or RTSP source:
+Confirm the environment before starting a demo:
 
 ```bash
-source .venv/bin/activate
-python run.py --camera-id -1
+python -c "import cv2, fastapi, hailo_platform, numpy; print('Python dependencies: OK')"
+hailortcli fw-control identify
 ```
 
-Open `http://<pi-ip>:8000`. Choose an image/video or enter an RTSP URL, select at least one traffic feature, save one or more areas and draw the line when enabled, then click **Analyze image** or **Start analysis**.
+## Run a demo
 
-## Using the dashboard
-
-1. Choose an uploaded image/video, the configured USB camera, or an RTSP camera.
-2. Enable one or more analytics. The dashboard prevents all three from being disabled at once.
-3. A new source starts with one blank area draft. Place at least three corners (or choose **Full frame**), then click **Save**. Corners can be dragged while the area is being edited.
-4. Use **Add area** for another named area. Save the current draft before adding or editing another area.
-5. If line counting is enabled, click **Draw** and place the two line endpoints.
-6. Click **Analyze image** for a still image or **Start analysis** for video/camera input.
-7. **Reset counts** clears tracking IDs and accumulated line totals without changing the source or saved guides.
-
-The A and B labels beside the crossing line define direction: A→B and B→A totals are shown separately. Changing a guide resets tracking state so movement against the old guide cannot affect the new count.
-
-To start with a USB camera:
+With the Conda or virtual environment active, launch one demo from the
+repository root:
 
 ```bash
-python run.py --camera-id 0
+python examples/cv/traffic-analytics/run.py
 ```
 
-Local videos are selected with **Choose image or video** in the web UI.
+Open `http://<pi-ip>:8000`. Pass `--camera-id 0` to enable the first USB camera.
 
-Runtime values are fixed in `app/config.py`: `model/yolov11n.hef`, host `0.0.0.0`, port `8000`, confidence `0.25`, target `20 FPS`, 1280×720 preview, JPEG quality `80`, and up to four RTSP sources.
+Before using the dashboard, check the backend from another terminal:
 
-## Counting behavior
+```bash
+curl http://127.0.0.1:8000/api/health
+```
 
-Area count is reported for every saved polygon; the total is the sum of those area counts. Overlapping areas therefore count a vehicle once in each matching area, matching the RK3576 traffic-combination behavior. Tracking uses global motion-aware assignment, a bounded 12-point trail, and a short source-time timeout for missed detections. Large jumps clear the old trail before drawing the new position, preventing long false “spider wire” trails. Line count increments once per track on the first side change across the line; the API reports total, A→B, and B→A counts.
-
-RTSP capture uses a latest-frame reader so a slow browser does not build an unbounded frame queue. The browser performs the same Hailo detection request loop for local videos and RTSP frames.
-
-## Performance notes
-
-- The Hailo network, activation context, and inference streams are created once and reused for every frame.
-- Live processing is back-pressured: the browser starts the next request only after the previous one finishes, so frames cannot accumulate in memory. During analysis, the browser displays the exact frame submitted for inference and places that response's detections on it, preventing boxes from appearing on a newer preview frame than the one Hailo analyzed.
-- RTSP and USB live previews use a continuous, throttled MJPEG stream; detection requests independently read only the newest raw frame, so preview playback does not wait for inference.
-- RTSP and USB inference reads the latest raw server-side frame. It does not download and re-upload the preview JPEG for inference.
-- Browser-uploaded video frames are resized to at most 1280 pixels on the longest side before transfer.
-- Tracking and counting run only over detected vehicles and are lightweight compared with inference and video encoding.
-- One Hailo inference runs at a time. This is reliable for the single-device demo, but multiple simultaneous users share its throughput.
+The response should report `"model_exists":true` and
+`"hailo_platform_importable":true`. Each demo README documents its UI,
+behavior, and additional options. Model details are in
+[`models/README.md`](models/README.md).

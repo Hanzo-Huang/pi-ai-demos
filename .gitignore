@@ -8,7 +8,9 @@ data/
 workspace/
 .playwright-cli/
 
-# Model artifacts are ignored by default. Keep the model required by this demo.
-model/*
-!model/README.md
-!model/yolov11n.hef
+# Model artifacts are ignored by default. Keep the model required by the demo.
+models/*
+!models/README.md
+!models/yolov11n.hef
+
+tests/

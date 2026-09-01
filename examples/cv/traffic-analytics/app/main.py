@@ -23,7 +23,7 @@ from app.traffic_analyzer import TrafficAnalyzer, parse_geometry
 settings = get_settings()
 app_dir = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(app_dir / "templates"))
-app = FastAPI(title="Raspberry Pi Hailo Traffic")
+app = FastAPI(title="Raspberry Pi Hailo Traffic Analytics")
 app.mount("/static", StaticFiles(directory=str(app_dir / "static")), name="static")
 
 rtsp_pool = RtspCapturePool(settings.max_rtsp_sources)

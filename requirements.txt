@@ -1,5 +1,7 @@
-numpy
-opencv-python
+# HailoRT 4.23 requires NumPy < 2. OpenCV 4.12+ requires NumPy 2 on modern
+# Python versions, so keep both packages on their compatible release lines.
+numpy<2
+opencv-python<4.12
 fastapi
 uvicorn
 python-multipart

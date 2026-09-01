@@ -4,12 +4,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[4]
 
 
 @dataclass(frozen=True)
 class Settings:
-    model_path: Path = ROOT / "model" / "yolov11n.hef"
+    model_path: Path = ROOT / "models" / "yolov11n.hef"
     host: str = "0.0.0.0"
     port: int = 8000
     conf_threshold: float = 0.25
