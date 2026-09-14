@@ -7,6 +7,8 @@ with Hailo-8 acceleration, organized like the RK3576 AI demos repository.
 
 - [Traffic Analytics](examples/cv/traffic-analytics/README.md) — combine
   vehicle area counts, tracks, and line-crossing totals.
+- [PPE area detection](examples/cv/ppe-detection/README.md) — enforce selected
+  protective equipment requirements only inside a user-drawn area.
 
 ## Repository structure
 
@@ -102,7 +104,14 @@ repository root:
 python examples/cv/traffic-analytics/run.py
 ```
 
+Or stop it with `Ctrl+C` and launch the PPE demo:
+
+```bash
+python examples/cv/ppe-detection/run.py
+```
+
 Open `http://<pi-ip>:8000`. Pass `--camera-id 0` to enable the first USB camera.
+Use `--port 8001` if you intentionally run the other demo at the same time.
 
 Before using the dashboard, check the backend from another terminal:
 

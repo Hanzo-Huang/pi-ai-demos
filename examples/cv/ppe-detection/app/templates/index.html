@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#071312" />
+    <title>PPE Area Guard · Hailo</title>
+    <link rel="stylesheet" href="/static/styles.css?v=3" />
+  </head>
+  <body>
+    <main class="shell">
+      <header>
+        <div class="brand-mark">P</div>
+        <div><h1>PPE Area Guard <span>Hailo-8</span></h1><p>Check protective equipment only where it is required.</p></div>
+        <div id="health" class="health">Checking Hailo…</div>
+      </header>
+
+      <section class="source-card">
+        <div class="step"><b>1</b><div><h2>Select a source</h2><p>Use an image, local video, USB camera, or RTSP network camera.</p></div></div>
+        <div class="source-actions">
+          <label class="button primary"><input id="fileInput" type="file" accept="image/*,video/*" />Choose image or video</label>
+          <button id="cameraButton" class="button" type="button">Connect USB camera</button>
+          <div class="rtsp-group">
+            <input id="rtspInput" type="url" inputmode="url" autocomplete="off" placeholder="rtsp://user:password@camera/stream" aria-label="RTSP camera URL" />
+            <button id="rtspButton" class="button" type="button">Connect RTSP</button>
+          </div>
+          <span id="sourceName">No source selected</span>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="viewer-card">
+          <div class="viewer-head">
+            <div><h2>Live inspection</h2><p>Enter area edit mode to place or drag polygon corners.</p></div>
+            <button id="runButton" class="run" type="button" disabled>Analyze image</button>
+          </div>
+          <div id="stage" class="stage"><div class="empty"><b>Choose a source to begin</b><span>Your media stays on this device.</span></div></div>
+          <div id="notice" class="notice">Waiting for a source.</div>
+        </div>
+
+        <aside>
+          <section class="panel">
+            <div class="step"><b>2</b><div><h2>Detection area</h2><p>Click Edit, adjust the polygon, then Save it. Only a person's bottom-center point inside the saved area is checked.</p></div></div>
+            <div class="area-state"><span id="pointCount">0 points</span><span id="areaState">Not ready</span></div>
+            <div class="area-mode-actions">
+              <button id="editArea" class="edit-area" type="button" disabled>Edit area</button>
+              <button id="saveArea" class="save-area" type="button" disabled>Save area</button>
+            </div>
+            <div class="row area-edit-tools">
+              <button id="undoArea" type="button" disabled>Undo</button>
+              <button id="clearArea" type="button" disabled>Clear</button>
+              <button id="fullArea" type="button" disabled>Full frame</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="step"><b>3</b><div><h2>Required PPE</h2><p>Select what every person inside the area must wear.</p></div></div>
+            <label class="check"><input type="checkbox" name="ppe" value="Hardhat" checked /><span>Hardhat</span></label>
+            <label class="check"><input type="checkbox" name="ppe" value="Safety Vest" checked /><span>Safety vest</span></label>
+            <label class="check"><input type="checkbox" name="ppe" value="Mask" /><span>Mask</span></label>
+            <details><summary>Detection settings</summary><label class="range">Confidence <output id="confidenceValue">0.25</output><input id="confidence" type="range" min="0.05" max="0.95" value="0.25" step="0.05" /></label></details>
+          </section>
+        </aside>
+      </section>
+
+      <section class="metrics">
+        <article><span>Inside area</span><strong id="insideMetric">0</strong></article>
+        <article class="good"><span>Compliant</span><strong id="compliantMetric">0</strong></article>
+        <article class="bad"><span>Violations</span><strong id="violationMetric">0</strong></article>
+        <article><span>Outside · not checked</span><strong id="outsideMetric">0</strong></article>
+      </section>
+      <p class="legend"><i class="green"></i>Compliant <i class="red"></i>Violation <i class="gray"></i>Outside area — ignored</p>
+    </main>
+    <script src="/static/app.js?v=3"></script>
+  </body>
+</html>

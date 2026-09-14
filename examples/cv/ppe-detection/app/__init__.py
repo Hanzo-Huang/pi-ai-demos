@@ -1,0 +1,1 @@
+"""Hailo PPE detection demo."""

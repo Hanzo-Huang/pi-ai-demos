@@ -8,9 +8,14 @@ data/
 workspace/
 .playwright-cli/
 
-# Model artifacts are ignored by default. Keep the model required by the demo.
+# Model artifacts are ignored by default. Keep the models required by the demos.
 models/*
 !models/README.md
 !models/yolov11n.hef
+!models/ppe_hailo_model/
+!models/ppe_hailo_model/metadata.yaml
+!models/ppe_hailo_model/nms_config.json
+!models/ppe_hailo_model/ppe.hef
 
 tests/
+!examples/cv/ppe-detection/tests/
