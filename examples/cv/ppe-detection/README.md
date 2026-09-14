@@ -11,6 +11,14 @@ polygon with at least three points (or select **Full frame**), then select
 The canvas cannot be changed outside edit mode, and analysis always uses the
 last saved polygon.
 
+## Dataset
+
+Dataset reference: [Construction Site Safety Image Dataset Roboflow on Kaggle](https://www.kaggle.com/datasets/snehilsanyal/construction-site-safety-image-dataset-roboflow).
+
+Download the images and annotations from the dataset page for training or
+evaluation. The dataset is not bundled with this repository; the demo runs with
+the included Hailo model and your uploaded images, videos, or camera streams.
+
 ## Compliance behavior
 
 - A person's bottom-center (ground) point determines whether they are in the area.
